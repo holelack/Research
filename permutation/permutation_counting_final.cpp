@@ -171,8 +171,8 @@ struct Poly {
 };
 
 ll solve(ll N, ll M) {
-	Poly F(M + 1);
-	for (int d = 1; d <= M; d++) {
+	Poly F(N + 1);
+	for (int d = 1; d <= min(N,M); d++) {
 		if (M % d) continue;
 		F.a[d] = modPow(d, MOD - 2);
 	}
