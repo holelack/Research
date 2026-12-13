@@ -4,7 +4,7 @@ using namespace std;
 using ll = long long;
 #define fastio() {ios::sync_with_stdio(0); cin.tie(0);}
 const ll MAXN = 1e5 + 5, MOD = 998244353, ROOT = 3;
-int N, M;
+ll N, M;
 ll dp[MAXN];
 vector<int> divisors;
 ll inv[MAXN];
@@ -19,7 +19,7 @@ ll modPow(ll a, ll n) {
 	return res;
 }
 
-void preprocess(int N, int M) {
+void preprocess(ll N, ll M) {
 	divisors.clear();
 	fill(dp, dp + N + 1, 0);
 
@@ -33,7 +33,7 @@ void preprocess(int N, int M) {
 	dp[0] = 1;
 }
 
-ll solve(int N, int M) {
+ll solve(ll N, ll M) {
 	ll fact = 1;
 
 	for (int i = 1; i <= N; i++) {
