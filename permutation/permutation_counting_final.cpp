@@ -22,8 +22,8 @@ void preprocess(ll N, ll M) {
 	p = qi + r
 	qi+r = 0 (mod p)
 	qi = -r(mod p)
-	i^-1 = qr^-1 (mod p)
-	i^-1 = (floor(p/i)) (p mod i)^-1 (mod p)
+	i^-1 = -qr^-1 (mod p)
+	i^-1 = -(floor(p/i)) (p mod i)^-1 (mod p)
 	inv[i] = MOD - (ll)(MOD / i)*inv[MOD%i] % MOD
 	*/
 	inv[1] = 1;
@@ -70,7 +70,7 @@ vector<ll> conv(vector<ll> a, vector<ll> b) {
 
 	for (int i = 0; i < n; i++) c[i] = a[i] * b[i] % MOD;
 
-	ntt(c, modPow(w, MOD - 2));
+	ntt(c, modPow(w, MOD-2));
 	int inv_n = modPow(n, MOD - 2);
 	for (int i = 0; i < n; i++) c[i] = c[i] * inv_n % MOD;
 
@@ -122,7 +122,7 @@ struct Poly {
 		Poly ret(a.size() + 1);
 		ret.a[0] = 0;
 		for (int i = 1; i < ret.a.size(); i++) {
-			ret.a[i] = a[i - 1] * modPow(i, MOD - 2) % MOD;
+			ret.a[i] = a[i - 1] * inv[i] % MOD;
 		}
 		return ret;
 	}
@@ -137,7 +137,7 @@ struct Poly {
 	}
 
 	Poly Inv(int n) const {
-		Poly H({ modPow(a[0],MOD - 2) });
+		Poly H({ modPow(a[0], MOD - 2) });
 
 		for (int i = 1; i < n; i *= 2) {
 			int len = min(2 * i, n);
@@ -174,7 +174,7 @@ ll solve(ll N, ll M) {
 	Poly F(N + 1);
 	for (int d = 1; d <= min(N,M); d++) {
 		if (M % d) continue;
-		F.a[d] = modPow(d, MOD - 2);
+		F.a[d] = inv[d];
 	}
 
 	Poly G(N + 1);
@@ -188,6 +188,7 @@ int main() {
 	fastio();
 	cin >> N >> M;
 	auto t1 = chrono::steady_clock::now();
+	preprocess(N,M);
 	ll ans = solve(N, M);
 	auto t2 = chrono::steady_clock::now();
 
