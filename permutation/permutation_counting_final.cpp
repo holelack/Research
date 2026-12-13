@@ -167,7 +167,7 @@ ll solve(ll N, ll M) {
 	G = F.Exp(N + 1);
 	ll fact = 1;
 	for (int i = 1; i <= N; i++) fact = fact * i % MOD;
-	cout << G.get(N) * fact % MOD;
+	return G.get(N) * fact % MOD;
 }
 
 int main() {
