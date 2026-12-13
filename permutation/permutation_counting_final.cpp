@@ -39,11 +39,11 @@ void ntt(vector<ll>& a, ll w) {
 
 vector<ll> conv(vector<ll> a, vector<ll> b) {
 	if (a.empty() || b.empty()) return { 0 };
-	int len = (a.size()-1) + (b.size() - 1) + 1;
+	int len = (a.size() - 1) + (b.size() - 1) + 1;
 	int n = 1;
 	while (n < len) n *= 2;
 	a.resize(n); b.resize(n);
-	
+
 	ll w = modPow(ROOT, (MOD - 1) / n);
 
 	for (int i = 0; i < n; i++) a[i] = (a[i] % MOD + MOD) % MOD;
@@ -123,12 +123,12 @@ struct Poly {
 	}
 
 	Poly Inv(int n) {
-		Poly H({ modPow(a[0],MOD-2) });
+		Poly H({ modPow(a[0],MOD - 2) });
 
-		for (int i = 1; i < n; i*=2) {
+		for (int i = 1; i < n; i *= 2) {
 			int len = min(2 * i, n);
 			Poly G = cut(len);
-			
+
 			H = (H * (Poly({ 2 }) - H * G)).cut(len);
 		}
 
@@ -144,7 +144,7 @@ struct Poly {
 	Poly Exp(int n) {
 		assert(a[0] == 0); // exp(F)의 각 계수가 유한 개의 항으로 결정되도록 F(0)=0을 요구한다.
 		Poly H({ 1 }); // exp(0)=1
-		
+
 		for (int i = 1; i < n; i *= 2) {
 			ll len = min(2 * i, n);
 			Poly G = cut(len);
@@ -156,11 +156,8 @@ struct Poly {
 	}
 };
 
-int main() {
-	fastio();
-	int N, M;
-	cin >> N >> M;
-	Poly F(M+1);
+ll solve(ll N, ll M) {
+	Poly F(M + 1);
 	for (int d = 1; d <= M; d++) {
 		if (M % d) continue;
 		F.a[d] = modPow(d, MOD - 2);
@@ -171,6 +168,19 @@ int main() {
 	ll fact = 1;
 	for (int i = 1; i <= N; i++) fact = fact * i % MOD;
 	cout << G.get(N) * fact % MOD;
+}
+
+int main() {
+	fastio();
+	cin >> N >> M;
+	auto t1 = chrono::steady_clock::now();
+	ll ans = solve(N, M);
+	auto t2 = chrono::steady_clock::now();
+
+	double t = chrono::duration<double, milli>(t2 - t1).count();
+
+	cout << "time:" << t << "ms\n";
+	cout << "ans:" << ans << '\n';
 
 	return 0;
 }
