@@ -27,7 +27,7 @@ void preprocess(ll N, ll M) {
 	for (int i = 2; i <= N; i++)
 		inv[i] = MOD - MOD / i * inv[MOD % i] % MOD;
 
-	for (int d = 1; d <= M; d++)
+	for (int d = 1; d <= min(N,M); d++)
 		if (M % d == 0) divisors.push_back(d);
 
 	dp[0] = 1;
