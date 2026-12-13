@@ -24,7 +24,7 @@ void preprocess(int N, int M) {
 	fill(dp, dp + N + 1, 0);
 
 	inv[1] = 1;
-	for (int i = 2; i <= N; i++) 
+	for (int i = 2; i <= N; i++)
 		inv[i] = MOD - MOD / i * inv[MOD % i] % MOD;
 
 	for (int d = 1; d <= M; d++)
@@ -33,7 +33,7 @@ void preprocess(int N, int M) {
 	dp[0] = 1;
 }
 
-ll solve(int N) {
+ll solve(int N, int M) {
 	ll fact = 1;
 
 	for (int i = 1; i <= N; i++) {
@@ -51,20 +51,14 @@ ll solve(int N) {
 int main() {
 	fastio();
 	cin >> N >> M;
-
 	auto t1 = chrono::steady_clock::now();
 	preprocess(N, M);
+	ll ans = solve(N, M);
 	auto t2 = chrono::steady_clock::now();
-	ll ans = solve(N);
-	auto t3 = chrono::steady_clock::now();
 
-	double pre = chrono::duration<double, milli>(t2 - t1).count();
-	double calc = chrono::duration<double, milli>(t3 - t2).count();
-	double total = chrono::duration<double, milli>(t3 - t1).count();
-	
-	cout << "preprocess:" << pre << "ms\n";
-	cout << "calc:" << calc << "ms\n";	
-	cout << "total:" << total << "ms\n";
+	double t = chrono::duration<double, milli>(t2 - t1).count();
+
+	cout << "time:" << t << "ms\n";
 	cout << "ans:" << ans << '\n';
 
 	return 0;
