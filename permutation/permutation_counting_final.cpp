@@ -5,15 +5,30 @@ using ll = long long;
 #define fastio() {ios::sync_with_stdio(0); cin.tie(0);}
 const ll MAXN = 1e5 + 5, MOD = 998244353, ROOT = 3;
 ll N, M;
+int inv[MAXN];
 
-ll modPow(ll a, ll n) {
-	ll res = 1;
+int modPow(ll a, ll n) {
+	int res = 1;
 	while (n > 0) {
 		if (n & 1) res = res * a % MOD;
 		a = a * a % MOD;
 		n /= 2;
 	}
 	return res;
+}
+
+void preprocess(ll N, ll M) {
+	/*
+	p = qi + r
+	qi+r = 0 (mod p)
+	qi = -r(mod p)
+	i^-1 = qr^-1 (mod p)
+	i^-1 = (floor(p/i)) (p mod i)^-1 (mod p)
+	inv[i] = MOD - (ll)(MOD / i)*inv[MOD%i] % MOD
+	*/
+	inv[1] = 1;
+	for (int i = 2; i <= N; i++)
+		inv[i] = MOD - (ll)(MOD / i) * inv[MOD % i] % MOD;
 }
 
 void ntt(vector<ll>& a, ll w) {
@@ -73,38 +88,37 @@ struct Poly {
 	Poly(vector<ll> coef) : a(move(coef)) {}
 	Poly(initializer_list<ll> coef) : a(coef) {} // Poly({a,b,c})
 
-	ll get(int i) {
+	int get(int i) const {
 		return (a.size() > i) ? a[i] : 0;
 	}
 
-	Poly operator+(Poly o) {
+	Poly operator+(const Poly& o) const {
 		int len = max(a.size(), o.a.size());
 		Poly ret(len);
-		for (int i = 0; i < len; i++) ret.a[i] = (get(i) + o.get(i)) % MOD;
+		for (int i = 0; i < len; i++) ret.a[i] = get(i) + o.get(i);
 		return ret;
 	}
 
-	Poly operator-(Poly o) {
+	Poly operator-(const Poly& o) const {
 		int len = max(a.size(), o.a.size());
 		Poly ret(len);
-		for (int i = 0; i < len; i++) ret.a[i] = ((get(i) - o.get(i)) % MOD + MOD) % MOD;
+		for (int i = 0; i < len; i++) ret.a[i] = get(i) - o.get(i);
 		return ret;
 	}
 
-	Poly operator*(Poly o) {
+	Poly operator*(const Poly& o) const {
 		Poly ret;
 		ret.a = conv(a, o.a);
 		return ret;
 	}
 
-	Poly cut(int n) {
-		Poly ret;
-		ret.a = a;
-		ret.a.resize(n);
+	Poly cut(int n) const {
+		Poly ret(n);
+		copy_n(a.begin(), min(n, (int)a.size()), ret.a.begin());
 		return ret;
 	}
 
-	Poly Integrate() {
+	Poly Integrate() const {
 		Poly ret(a.size() + 1);
 		ret.a[0] = 0;
 		for (int i = 1; i < ret.a.size(); i++) {
@@ -113,7 +127,7 @@ struct Poly {
 		return ret;
 	}
 
-	Poly Derivative() {
+	Poly Derivative() const {
 		if (a.size() <= 1) return Poly({ 0 });
 		Poly ret(a.size() - 1);
 		for (int i = 0; i < ret.a.size(); i++) {
@@ -122,7 +136,7 @@ struct Poly {
 		return ret;
 	}
 
-	Poly Inv(int n) {
+	Poly Inv(int n) const {
 		Poly H({ modPow(a[0],MOD - 2) });
 
 		for (int i = 1; i < n; i *= 2) {
@@ -135,13 +149,13 @@ struct Poly {
 		return H;
 	}
 
-	Poly Ln(int n) {
+	Poly Ln(int n) const {
 		Poly ret({ 0 }); // int_{0}^{x} p(x) dt -> 상수항 0
 		ret = (Derivative() * Inv(n)).cut(n - 1).Integrate();
 		return ret;
 	}
 
-	Poly Exp(int n) {
+	Poly Exp(int n) const {
 		assert(a[0] == 0); // exp(F)의 각 계수가 유한 개의 항으로 결정되도록 F(0)=0을 요구한다.
 		Poly H({ 1 }); // exp(0)=1
 
